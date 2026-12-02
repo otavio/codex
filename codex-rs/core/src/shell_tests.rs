@@ -249,3 +249,28 @@ fn finds_powershell() {
 
     assert!(shell_path.ends_with("pwsh.exe") || shell_path.ends_with("powershell.exe"));
 }
+
+#[test]
+fn configured_shell_keeps_exact_path() {
+    let dir = tempfile::tempdir().unwrap();
+    let shell_path = dir.path().join("bash");
+    std::fs::write(&shell_path, b"").unwrap();
+
+    assert_eq!(
+        configured_shell(&shell_path),
+        Some(Shell {
+            shell_type: ShellType::Bash,
+            shell_path,
+        })
+    );
+}
+
+#[test]
+fn configured_shell_rejects_unsupported_or_missing_file() {
+    let dir = tempfile::tempdir().unwrap();
+    let unsupported = dir.path().join("fish");
+    std::fs::write(&unsupported, b"").unwrap();
+
+    assert_eq!(configured_shell(&unsupported), None);
+    assert_eq!(configured_shell(&dir.path().join("zsh")), None);
+}

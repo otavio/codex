@@ -1105,6 +1105,9 @@ pub struct Config {
     /// Ignored compatibility field for clients that still pass a patched zsh path.
     pub zsh_path: Option<PathBuf>,
 
+    /// Shell from the `shell_path` config option.
+    pub shell_path: Option<AbsolutePathBuf>,
+
     /// Value to use for `reasoning.effort` when making a request using the
     /// Responses API.
     pub model_reasoning_effort: Option<ReasoningEffort>,
@@ -4960,6 +4963,7 @@ impl Config {
             codex_linux_sandbox_exe,
             main_execve_wrapper_exe: None,
             zsh_path: None,
+            shell_path: cfg.shell_path,
 
             hide_agent_reasoning: cfg.hide_agent_reasoning.unwrap_or(false),
             show_raw_agent_reasoning: cfg

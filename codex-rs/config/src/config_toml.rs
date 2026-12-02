@@ -362,6 +362,11 @@ pub struct ConfigToml {
     /// Resolved when each thread is loaded; request config overrides apply per thread.
     pub thread_unload_delay_secs: Option<u64>,
 
+    /// Shell that runs agent commands, for example `/bin/bash`. The file name
+    /// must identify bash, zsh, sh, pwsh, powershell, or cmd. When not set or
+    /// not valid, Codex detects the shell from the user account.
+    pub shell_path: Option<AbsolutePathBuf>,
+
     /// Deprecated: ignored.
     #[schemars(skip)]
     pub js_repl_node_path: Option<AbsolutePathBuf>,
@@ -1099,6 +1104,17 @@ mod tests {
                 "{mode:?}, {platform:?}, {level:?}"
             );
         }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn shell_path_parses_as_absolute_path() {
+        let config: ConfigToml =
+            toml::from_str(r#"shell_path = "/usr/bin/bash""#).expect("shell_path should parse");
+        assert_eq!(
+            config.shell_path.as_deref(),
+            Some(std::path::Path::new("/usr/bin/bash"))
+        );
     }
 
     #[test]

@@ -4,6 +4,7 @@ use codex_utils_path_uri::PathConvention;
 use codex_utils_path_uri::PathUri;
 use serde::Deserialize;
 use serde::Serialize;
+use std::path::Path;
 use std::path::PathBuf;
 
 pub use codex_shell_command::shell_detect::ShellType;
@@ -165,6 +166,24 @@ pub fn get_shell(shell_type: ShellType) -> Option<Shell> {
 
 pub fn default_user_shell() -> Shell {
     codex_shell_command::shell_detect::default_user_shell().into()
+}
+
+/// Returns the shell at `shell_path` with the exact path, or `None` with a
+/// warning when the file is missing or is not a supported shell.
+pub(crate) fn configured_shell(shell_path: &Path) -> Option<Shell> {
+    let Some(shell_type) = codex_shell_command::shell_detect::detect_shell_type(shell_path)
+        .filter(|_| shell_path.is_file())
+    else {
+        tracing::warn!(
+            "ignoring `shell_path` `{}`: not a file named bash, zsh, sh, pwsh, powershell, or cmd",
+            shell_path.display()
+        );
+        return None;
+    };
+    Some(Shell {
+        shell_type,
+        shell_path: shell_path.to_path_buf(),
+    })
 }
 
 #[cfg(all(test, target_os = "macos"))]

@@ -368,6 +368,7 @@ async fn new_config(
         codex_linux_sandbox_exe: arg0_paths.codex_linux_sandbox_exe,
         main_execve_wrapper_exe: None,
         zsh_path: None,
+        shell_path: None,
         model_reasoning_effort: None,
         plan_mode_reasoning_effort: None,
         model_reasoning_summary: None,

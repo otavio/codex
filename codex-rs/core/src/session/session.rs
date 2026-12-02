@@ -1563,6 +1563,7 @@ impl Session {
             let default_shell = session_configuration
                 .user_shell_override
                 .clone()
+                .or_else(|| config.shell_path.as_deref().and_then(shell::configured_shell))
                 .unwrap_or_else(shell::default_user_shell);
             let credential_broker_available = (config.features.enabled(Feature::NetworkProxy)
                 || config.features.enabled(Feature::CredentialMasking))
